@@ -80,6 +80,11 @@ class Repositorio:
                 self._movimiento(producto_id, stock - anterior["stock"], "Ajuste manual")
             return producto_id
 
+    def cambiar_imagen(self, producto_id: int, nombre_archivo: str) -> None:
+        """Guarda el nombre del archivo de la foto del producto ('' vuelve al ícono por defecto)."""
+        with self.cx:
+            self.cx.execute("UPDATE productos SET imagen = ? WHERE id = ?", (nombre_archivo, producto_id))
+
     def eliminar_producto(self, producto_id: int) -> None:
         # Borrado lógico: el producto se oculta pero las ventas antiguas conservan su historia.
         with self.cx:

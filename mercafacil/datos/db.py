@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS productos (
     precio        REAL    NOT NULL CHECK (precio > 0),   -- precio final al cliente, IVA incluido
     stock         REAL    NOT NULL DEFAULT 0 CHECK (stock >= 0),
     stock_minimo  REAL    NOT NULL DEFAULT 5 CHECK (stock_minimo >= 0),
-    activo        INTEGER NOT NULL DEFAULT 1
+    activo        INTEGER NOT NULL DEFAULT 1,
+    imagen        TEXT    NOT NULL DEFAULT ''   -- foto elegida por el usuario ('' = ícono por defecto)
 );
 
 CREATE TABLE IF NOT EXISTS ventas (
@@ -131,8 +132,20 @@ def conectar(ruta: Path | str) -> sqlite3.Connection:
     conexion.row_factory = sqlite3.Row          # filas accesibles por nombre de columna
     conexion.execute("PRAGMA foreign_keys = ON")
     conexion.executescript(ESQUEMA)
+    _migrar(conexion)
     _datos_iniciales(conexion)
     return conexion
+
+
+def _migrar(conexion: sqlite3.Connection) -> None:
+    """
+    Actualiza bases de datos creadas por versiones anteriores del programa
+    sin perder la información que ya tienen.
+    """
+    columnas = {fila["name"] for fila in conexion.execute("PRAGMA table_info(productos)")}
+    if "imagen" not in columnas:   # versión 1.0.0 -> 1.1.0: imágenes de productos
+        with conexion:
+            conexion.execute("ALTER TABLE productos ADD COLUMN imagen TEXT NOT NULL DEFAULT ''")
 
 
 def _datos_iniciales(conexion: sqlite3.Connection) -> None:

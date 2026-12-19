@@ -361,29 +361,42 @@ def aplicar_estilo_tablas() -> None:
         estilo.theme_use("clam")
     except Exception:  # noqa: BLE001
         pass
-    estilo.configure("Merca.Treeview", background=fondo, fieldbackground=fondo, foreground=texto,
-                     rowheight=30, borderwidth=0, font=(cfg.FUENTE, 11))
-    estilo.configure("Merca.Treeview.Heading", background=encabezado, foreground=texto,
-                     font=(cfg.FUENTE, 11, "bold"), relief="flat", padding=6)
-    estilo.map("Merca.Treeview", background=[("selected", seleccion)], foreground=[("selected", "white")])
-    estilo.map("Merca.Treeview.Heading", background=[("active", encabezado)])
-    estilo.layout("Merca.Treeview", [("Merca.Treeview.treearea", {"sticky": "nswe"})])
+    # Dos estilos: filas normales y filas más altas para las tablas con imagen de producto.
+    for nombre, alto in (("Merca.Treeview", 30), ("MercaImg.Treeview", ALTO_FILA_IMAGEN)):
+        estilo.configure(nombre, background=fondo, fieldbackground=fondo, foreground=texto,
+                         rowheight=alto, borderwidth=0, font=(cfg.FUENTE, 11))
+        estilo.configure(f"{nombre}.Heading", background=encabezado, foreground=texto,
+                         font=(cfg.FUENTE, 11, "bold"), relief="flat", padding=6)
+        estilo.map(nombre, background=[("selected", seleccion)], foreground=[("selected", "white")])
+        estilo.map(f"{nombre}.Heading", background=[("active", encabezado)])
+        estilo.layout(nombre, [(f"{nombre}.treearea", {"sticky": "nswe"})])
     for tabla in list(_tablas):
         tabla.actualizar_colores()
+
+
+ALTO_FILA_IMAGEN = 40
+TAM_ICONO_TABLA = 32
 
 
 class Tabla(ctk.CTkFrame):
     """
     columnas: lista de (id, título, ancho, alineación) donde alineación es "w", "e" o "center".
+    con_imagen: agrega una primera columna con la imagen del producto.
     """
 
     def __init__(self, master, columnas: list[tuple[str, str, int, str]], altura: int = 10,
-                 al_doble_clic=None, al_seleccionar=None):
+                 al_doble_clic=None, al_seleccionar=None, con_imagen: bool = False):
         super().__init__(master, fg_color=cfg.FONDO_PANEL, corner_radius=10, border_width=1,
                          border_color=cfg.BORDE)
         ids = [c[0] for c in columnas]
-        self.tree = ttk.Treeview(self, columns=ids, show="headings", height=altura,
-                                 style="Merca.Treeview", selectmode="browse")
+        self.con_imagen = con_imagen
+        self.tree = ttk.Treeview(self, columns=ids, show="tree headings" if con_imagen else "headings",
+                                 height=altura, style="MercaImg.Treeview" if con_imagen else "Merca.Treeview",
+                                 selectmode="browse")
+        if con_imagen:
+            self.tree.column("#0", width=TAM_ICONO_TABLA + 22, minwidth=TAM_ICONO_TABLA + 22, stretch=False,
+                             anchor="center")
+            self.tree.heading("#0", text="")
         for ident, titulo, ancho, alineacion in columnas:
             self.tree.heading(ident, text=titulo, anchor=alineacion)
             self.tree.column(ident, width=ancho, minwidth=40, anchor=alineacion,
@@ -409,12 +422,14 @@ class Tabla(ctk.CTkFrame):
         self.tree.tag_configure("bien", foreground="#4ADE80" if oscuro else "#17713E")
 
     def cargar(self, filas: list, mensaje_vacio: str = "No hay datos para mostrar") -> None:
-        """filas: lista de (iid, [valores], [tags])."""
+        """filas: lista de (iid, [valores], [tags]) o (iid, [valores], [tags], imagen) si la tabla tiene imagen."""
         seleccion = self.seleccionado()
         self.tree.delete(*self.tree.get_children())
-        for n, (iid, valores, tags) in enumerate(filas):
+        for n, fila in enumerate(filas):
+            iid, valores, tags = fila[:3]
             etiquetas = list(tags or []) + (["par"] if n % 2 else [])
-            self.tree.insert("", "end", iid=str(iid), values=valores, tags=etiquetas)
+            opciones = {"image": fila[3]} if self.con_imagen and len(fila) > 3 and fila[3] is not None else {}
+            self.tree.insert("", "end", iid=str(iid), values=valores, tags=etiquetas, **opciones)
         if seleccion and self.tree.exists(seleccion):
             self.tree.selection_set(seleccion)
         if filas:

@@ -7,6 +7,13 @@ MercaFácil es una aplicación de escritorio para Windows que resuelve los cálc
 **Equipo:** Deisy Juliana Penagos Zapata y Jorge Iván Lozano Peláez
 **Docente:** [Nombre del docente]
 
+## Novedades de la versión 1.1.0
+
+- **Imágenes de productos:** cada producto muestra un ícono en el inventario, en la pantalla de vender (catálogo y carrito) y en el aviso de reponer de Inicio.
+- Los 18 productos de ejemplo traen ícono propio (`assets/productos/`, generados con `herramientas/generar_iconos_productos.py`); los productos nuevos reciben un ícono con sus iniciales y el color de su categoría.
+- En la ventana del producto se puede **elegir una foto propia** o **quitarla**. Las fotos se validan (formato y tamaño) y se guardan en `%APPDATA%\MercaFacil\imagenes`.
+- Las bases de datos de la versión 1.0.0 se actualizan solas al abrir el programa.
+
 ## Requisitos (paso 1)
 
 | Módulo | Qué hace |
@@ -59,10 +66,12 @@ mercafacil/
     ├── app.py                 Ventana, menú, navegación, tema y manejo global de errores
     ├── componentes.py         Campo validado, Tarjeta, Tabla, PanelResultado y toast
     ├── graficas.py            Gráficas de matplotlib adaptadas al tema
+    ├── imagenes.py            Íconos y fotos de los productos
     └── vistas/                Una pantalla por archivo
 tests/                         Pruebas unitarias (unittest)
 herramientas/                  Logo, analizador generado, capturas y manual
 empaquetado/                   Receta de PyInstaller, versión del .exe e instalador
+assets/                        Logo e íconos de los productos (assets/productos)
 docs/                          Manual de usuario y guion del video
 ```
 
@@ -105,7 +114,7 @@ El script hace lo siguiente:
 2. Genera el analizador con Lark.
 3. Ejecuta PyInstaller: compila a bytecode y enlaza las bibliotecas, lo que produce `dist\MercaFacil\MercaFacil.exe`.
 4. Genera la versión portable de un solo archivo, `dist\MercaFacil_portable.exe`.
-5. Usa Inno Setup para crear `dist\Instalador_MercaFacil_1.0.0.exe`.
+5. Usa Inno Setup para crear `dist\Instalador_MercaFacil_1.1.0.exe`.
 
 Para el paso 5 se necesita Inno Setup 6 (`winget install JRSoftware.InnoSetup`).
 

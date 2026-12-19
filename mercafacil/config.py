@@ -16,7 +16,7 @@ NIT = "900.123.456-7"          # NIT de ejemplo
 DIRECCION = "Calle 10 # 5-23, Barrio Centro"
 CIUDAD = "Colombia"
 TELEFONO = "300 123 4567"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # Integrantes del grupo: reemplazar los espacios por los nombres reales.
 INTEGRANTES = [
@@ -92,6 +92,13 @@ def carpeta_exportes() -> Path:
     if not documentos.exists():
         documentos = Path.home()
     carpeta = documentos / "MercaFacil"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    return carpeta
+
+
+def carpeta_imagenes() -> Path:
+    """Carpeta donde se guardan las fotos de productos que elige el usuario."""
+    carpeta = carpeta_datos() / "imagenes"
     carpeta.mkdir(parents=True, exist_ok=True)
     return carpeta
 

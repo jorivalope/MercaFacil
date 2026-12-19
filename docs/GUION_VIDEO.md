@@ -27,7 +27,7 @@ Este reparto es una sugerencia: cada quien habla unos 4 minutos. Si prefieren in
    ```
    conhost powershell -NoExit -ExecutionPolicy Bypass -Command '$env:MERCAFACIL_CAPTURAS=1; .\construir.ps1'
    ```
-2. **Instalen el programa** con `dist\Instalador_MercaFacil_1.0.0.exe`.
+2. **Instalen el programa** con `dist\Instalador_MercaFacil_1.1.0.exe`.
 3. **Empiecen con datos limpios:** cierren el programa y borren la carpeta `%APPDATA%\MercaFacil`. Así arranca con los 18 productos de ejemplo y sin ventas.
 4. **Ensayen una vez con cronómetro.** Si se pasan de 9 minutos, recorten los textos de "Qué decir", no las demostraciones.
 5. Suban el tamaño de la letra de VS Code (Ctrl + +) y cierren las demás ventanas.

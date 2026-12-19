@@ -12,6 +12,8 @@ from mercafacil.logica.validacion import ErrorValidacion
 from mercafacil.logica.ventas import Item, calcular_totales
 from mercafacil.ui.componentes import (Campo, Tabla, abrir_archivo, boton, fuente, p_cantidad, p_dinero,
                                        p_porcentaje, panel, toast)
+from mercafacil.ui import imagenes
+from mercafacil.ui.componentes import TAM_ICONO_TABLA
 from mercafacil.ui.vistas.base import Vista
 
 METODOS = ["Efectivo", "Tarjeta", "Nequi / Daviplata"]
@@ -44,7 +46,7 @@ class VistaVentas(Vista):
 
         self.catalogo = Tabla(izq, [("cod", "Código", 80, "w"), ("nom", "Producto", 220, "w"),
                                     ("pre", "Precio", 90, "e"), ("stk", "Disponible", 100, "e")],
-                              altura=12, al_doble_clic=self.agregar)
+                              altura=10, al_doble_clic=self.agregar, con_imagen=True)
         self.catalogo.pack(fill="both", expand=True, padx=14)
 
         fila = ctk.CTkFrame(izq, fg_color="transparent")
@@ -65,7 +67,7 @@ class VistaVentas(Vista):
 
         self.tabla_carrito = Tabla(der, [("nom", "Producto", 160, "w"), ("can", "Cant.", 50, "e"),
                                          ("pre", "Precio", 80, "e"), ("tot", "Total", 90, "e")],
-                                   altura=6, al_doble_clic=self.quitar)
+                                   altura=5, al_doble_clic=self.quitar, con_imagen=True)
         self.tabla_carrito.pack(fill="both", expand=True, padx=14)
 
         pago = ctk.CTkFrame(der, fg_color="transparent")
@@ -116,7 +118,8 @@ class VistaVentas(Vista):
             en_carrito = sum(i.cantidad for i in self.carrito if i.producto_id == p["id"])
             disponible = p["stock"] - en_carrito
             tags = ["alerta"] if disponible <= p["stock_minimo"] else []
-            filas.append((p["id"], [p["codigo"], p["nombre"], pesos(p["precio"]), cantidad(disponible)], tags))
+            filas.append((p["id"], [p["codigo"], p["nombre"], pesos(p["precio"]), cantidad(disponible)], tags,
+                          imagenes.icono_tk(p, TAM_ICONO_TABLA)))
         self.catalogo.cargar(filas, "No encontré productos con esa búsqueda")
 
     def _seleccionar_primero(self):
@@ -179,9 +182,12 @@ class VistaVentas(Vista):
         self.cargar_catalogo()
 
     def _refrescar_carrito(self):
-        self.tabla_carrito.cargar(
-            [(n, [i.nombre, cantidad(i.cantidad), pesos(i.precio), pesos(i.subtotal)], [])
-             for n, i in enumerate(self.carrito)], "El carrito está vacío")
+        filas = []
+        for n, i in enumerate(self.carrito):
+            producto = self.repo.obtener_producto(i.producto_id) if i.producto_id is not None else None
+            icono = imagenes.icono_tk(producto, TAM_ICONO_TABLA) if producto else None
+            filas.append((n, [i.nombre, cantidad(i.cantidad), pesos(i.precio), pesos(i.subtotal)], [], icono))
+        self.tabla_carrito.cargar(filas, "El carrito está vacío")
         self._actualizar_totales()
 
     def _cambiar_metodo(self, valor):

@@ -37,7 +37,7 @@ $env:MERCAFACIL_UN_ARCHIVO = "1"
 Remove-Item Env:\MERCAFACIL_UN_ARCHIVO
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller (portable) falló." }
 
-Paso "5/5 Instalador con Inno Setup -> dist\Instalador_MercaFacil_1.0.0.exe"
+Paso "5/5 Instalador con Inno Setup -> dist\Instalador_MercaFacil_1.1.0.exe"
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
           "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
           "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

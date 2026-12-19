@@ -6,6 +6,8 @@ import customtkinter as ctk
 from mercafacil import config as cfg
 from mercafacil.logica.formato import numero, pesos
 from mercafacil.ui.componentes import Tabla, Tarjeta, boton, escribir_animado, fuente, panel
+from mercafacil.ui import imagenes
+from mercafacil.ui.componentes import TAM_ICONO_TABLA
 from mercafacil.ui.vistas.base import Vista
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -58,7 +60,8 @@ class VistaInicio(Vista):
         ctk.CTkLabel(der, text="Para reponer pronto", font=fuente(15, "bold"), anchor="w").pack(
             fill="x", padx=16, pady=(16, 4))
         self.tabla_stock = Tabla(der, [("p", "Producto", 150, "w"), ("s", "Quedan", 60, "e")], altura=5,
-                                 al_doble_clic=lambda: self.app.mostrar("inventario", solo_bajo=True))
+                                 al_doble_clic=lambda: self.app.mostrar("inventario", solo_bajo=True),
+                                 con_imagen=True)
         self.tabla_stock.pack(fill="both", expand=True, padx=12, pady=(0, 14))
 
     def _crear_grafica(self):
@@ -91,7 +94,8 @@ class VistaInicio(Vista):
         self.t_stock.poner(len(bajos), lambda v: numero(v, 0),
                            "Todo en orden" if not bajos else "Doble clic en la lista para ver",
                            color_texto=cfg.ROJO if bajos else cfg.VERDE)
-        self.tabla_stock.cargar([(p["id"], [p["nombre"], numero(p["stock"], 0)], ["alerta"]) for p in bajos],
+        self.tabla_stock.cargar([(p["id"], [p["nombre"], numero(p["stock"], 0)], ["alerta"],
+                                  imagenes.icono_tk(p, TAM_ICONO_TABLA)) for p in bajos],
                                 "¡Todo el inventario está bien!")
         self._dibujar_grafica()
 

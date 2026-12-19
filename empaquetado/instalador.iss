@@ -1,11 +1,11 @@
 ﻿; ============================================================================
 ;  Instalador de MercaFácil (Inno Setup 6)
 ;  Compilar con:  ISCC.exe empaquetado\instalador.iss
-;  Resultado:     dist\Instalador_MercaFacil_1.0.0.exe
+;  Resultado:     dist\Instalador_MercaFacil_1.1.0.exe
 ; ============================================================================
 
 #define Nombre "MercaFácil"
-#define Version "1.0.0"
+#define Version "1.1.0"
 #define Ejecutable "MercaFacil.exe"
 
 [Setup]

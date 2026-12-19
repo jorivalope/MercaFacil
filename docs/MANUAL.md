@@ -1,6 +1,6 @@
 # Manual de usuario de MercaFácil
 
-Versión 1.0.0
+Versión 1.1.0
 
 MercaFácil es la calculadora comercial de tu minimercado. Con ella puedes calcular el precio de venta de cada producto, registrar las ventas del día, controlar el inventario, cuadrar la caja, entregar cotizaciones a tus clientes y saber cuánto ganó la tienda en el mes.
 
@@ -8,7 +8,7 @@ MercaFácil es la calculadora comercial de tu minimercado. Con ella puedes calcu
 
 **Opción A: con instalador (recomendada)**
 
-- Haz doble clic en **Instalador_MercaFacil_1.0.0.exe**.
+- Haz doble clic en **Instalador_MercaFacil_1.1.0.exe**.
 - Si Windows muestra «Windows protegió su PC», haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso sale porque el programa es nuevo y no tiene firma digital comercial.
 - Sigue los pasos del asistente. Puedes dejar marcada la opción **Crear un acceso directo en el escritorio**.
 - Al terminar, MercaFácil se abre solo. Después lo encuentras en el escritorio o en el menú Inicio.
@@ -84,6 +84,7 @@ El programa no deja vender más unidades de las que hay en inventario.
 - Los productos en **rojo** tienen poco inventario: hay que pedirlos al proveedor.
 - **Nuevo producto:** crea un producto. Al escribir el costo, el botón **Sugerir precio** calcula un precio con 30 % de margen, IVA incluido y redondeado a $50. Mientras escribes, el programa te muestra la ganancia de cada unidad.
 - **Editar:** cambia un producto (o haz doble clic sobre él).
+- **Imagen del producto:** cada producto tiene un ícono que se ve en el inventario, en la pantalla de vender y en el aviso de reponer. Los 18 productos de ejemplo traen su propio dibujo; los productos nuevos reciben un ícono con sus iniciales. En la ventana del producto, **Elegir foto…** te deja usar una foto tuya (PNG, JPG, BMP, GIF o WEBP, máximo 15 MB) y **Quitar foto** vuelve al ícono original. La foto se guarda cuando presionas **Guardar**.
 - **Agregar stock:** úsalo cuando llegue mercancía. Escribe cuántas unidades llegaron.
 - **Eliminar:** quita el producto de la lista. Las ventas anteriores se conservan.
 - **Excel:** exporta el inventario a una hoja de Excel.
@@ -170,7 +171,7 @@ Todo lo que calculas, vendes y cotizas queda registrado. Puedes buscar, filtrar 
 
 ## 12. Dónde quedan mis datos
 
-- **Base de datos** (productos, ventas, caja, historial): en la carpeta `%APPDATA%\MercaFacil`. Para hacer una copia de seguridad, copia el archivo **mercafacil.db** a una memoria USB.
+- **Base de datos** (productos, ventas, caja, historial): en la carpeta `%APPDATA%\MercaFacil`. Las fotos de los productos quedan en la subcarpeta **imagenes**. Para hacer una copia de seguridad, copia el archivo **mercafacil.db** y la carpeta **imagenes** a una memoria USB.
 - **Excel y PDF que generas:** en **Documentos\MercaFacil**. Desde **Acerca de → Abrir carpeta de archivos** llegas a esa carpeta directamente.
 
 ## 13. Preguntas frecuentes

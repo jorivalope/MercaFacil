@@ -3,7 +3,7 @@ Inventario: lista de productos con alertas de stock bajo, creación, edición,
 entradas de mercancía y exportación a Excel.
 """
 import math
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
@@ -14,6 +14,8 @@ from mercafacil.logica.validacion import ErrorValidacion
 from mercafacil.reportes import excel
 from mercafacil.ui.componentes import (Campo, Tabla, abrir_archivo, boton, fuente, leer_campos, p_cantidad,
                                        p_dinero, p_texto, panel, toast)
+from mercafacil.ui import imagenes
+from mercafacil.ui.componentes import TAM_ICONO_TABLA
 from mercafacil.ui.vistas.base import Vista
 
 
@@ -44,7 +46,7 @@ class VistaInventario(Vista):
                                   ("pre", "Precio (IVA incl.)", 120, "e"), ("mar", "Margen", 70, "e"),
                                   ("stk", "Stock", 70, "e"), ("min", "Mínimo", 70, "e"),
                                   ("est", "Estado", 100, "center")],
-                           altura=14, al_doble_clic=self.editar)
+                           altura=12, al_doble_clic=self.editar, con_imagen=True)
         self.tabla.pack(fill="both", expand=True)
 
         resumen = panel(self)
@@ -67,7 +69,7 @@ class VistaInventario(Vista):
             filas.append((p["id"], [p["codigo"], p["nombre"], p["categoria"], pesos(p["costo"]),
                                     pesos(p["precio"]), porcentaje(margen, 0), cantidad(p["stock"]),
                                     cantidad(p["stock_minimo"]), estado],
-                          ["alerta"] if bajo else []))
+                          ["alerta"] if bajo else [], imagenes.icono_tk(p, TAM_ICONO_TABLA)))
         self.tabla.cargar(filas, "No hay productos que coincidan con la búsqueda")
         costo, venta = self.repo.valor_inventario()
         bajos = len(self.repo.productos_stock_bajo())
@@ -149,13 +151,32 @@ class DialogoProducto(ctk.CTkToplevel):
         self.vista = vista
         self.producto = producto
         self.title("Editar producto" if producto else "Nuevo producto")
-        self.geometry("520x640")
+        self.geometry("520x740")
         self.resizable(False, True)
         self.transient(vista.winfo_toplevel())
         self.after(150, self._hacer_modal)
 
+        # Imagen del producto: vista previa + elegir / quitar foto
+        self._imagen_nueva = None      # ruta de la foto elegida, se guarda al presionar Guardar
+        self._quitar_imagen = False
+        foto = ctk.CTkFrame(self, fg_color=("#EEF7F1", "#18221D"), corner_radius=12)
+        foto.pack(fill="x", padx=22, pady=(14, 0))
+        self.vista_previa = ctk.CTkLabel(foto, text="", width=96, height=96)
+        self.vista_previa.pack(side="left", padx=12, pady=10)
+        lado = ctk.CTkFrame(foto, fg_color="transparent")
+        lado.pack(side="left", fill="both", expand=True, pady=10)
+        ctk.CTkLabel(lado, text="Imagen del producto", font=fuente(13, "bold"), anchor="w").pack(fill="x")
+        self.etq_foto = ctk.CTkLabel(lado, text="", font=fuente(11), text_color=cfg.GRIS_TEXTO, anchor="w",
+                                     justify="left", wraplength=300)
+        self.etq_foto.pack(fill="x")
+        botones_foto = ctk.CTkFrame(lado, fg_color="transparent")
+        botones_foto.pack(fill="x", pady=(6, 0))
+        boton(botones_foto, "Elegir foto…", self._elegir_foto, "secundario", 120, height=32).pack(side="left")
+        self.btn_quitar_foto = boton(botones_foto, "Quitar foto", self._quitar_foto, "secundario", 110, height=32)
+        self.btn_quitar_foto.pack(side="left", padx=8)
+
         cont = ctk.CTkScrollableFrame(self, fg_color="transparent")
-        cont.pack(fill="both", expand=True, padx=16, pady=(12, 0))
+        cont.pack(fill="both", expand=True, padx=16, pady=(8, 0))
         cont.grid_columnconfigure((0, 1), weight=1)
 
         self.c_codigo = Campo(cont, "Código *", p_texto("El código", largo=20), "Ej: 7701020", ancho=200)
@@ -214,7 +235,68 @@ class DialogoProducto(ctk.CTkToplevel):
             self._mostrar_margen()
         else:
             self.c_minimo.poner("5")
+        # La vista previa con iniciales se actualiza mientras se escribe el nombre o se cambia la categoría.
+        self.c_nombre.entrada.bind("<KeyRelease>", lambda _e: self._previa_si_no_hay_foto(), add="+")
+        self.categoria.configure(command=lambda _v: self._previa_si_no_hay_foto())
+        self._actualizar_vista_previa()
         self.after(200, self.c_codigo.entrada.focus_set)
+
+    def _previa_si_no_hay_foto(self):
+        if not self._imagen_nueva:
+            self._actualizar_vista_previa()
+
+    # ------------------------------------------------------------------
+    # Imagen
+    # ------------------------------------------------------------------
+    def _producto_para_imagen(self) -> dict:
+        """Datos actuales del formulario, para dibujar la vista previa."""
+        imagen_actual = self.producto["imagen"] if self.producto and not self._quitar_imagen else ""
+        return {"codigo": self.c_codigo.texto().strip() or (self.producto["codigo"] if self.producto else ""),
+                "nombre": self.c_nombre.texto().strip() or "Nuevo producto",
+                "categoria": self.categoria.get() or "General", "imagen": imagen_actual}
+
+    def _actualizar_vista_previa(self):
+        if self._imagen_nueva:
+            try:
+                imagen = imagenes.validar_archivo(self._imagen_nueva)
+            except ErrorValidacion:
+                imagen = imagenes.icono_iniciales("?", "General")
+            texto = "Foto nueva: se guardará al presionar Guardar."
+        else:
+            datos = self._producto_para_imagen()
+            imagen = imagenes.imagen_producto(datos, 96)
+            if imagenes.tiene_foto_propia(datos):
+                texto = "Foto elegida por ti."
+            elif (cfg.ruta_recurso(f"assets/productos/{datos['codigo']}.png")).exists():
+                texto = "Ícono incluido en el programa. Puedes cambiarlo por una foto propia."
+            else:
+                texto = "Ícono automático con las iniciales. Elige una foto para cambiarlo."
+        self._ctk_imagen = ctk.CTkImage(imagen, imagen, (88, 88))   # referencia para que no se borre
+        self.vista_previa.configure(image=self._ctk_imagen)
+        self.etq_foto.configure(text=texto)
+        # "Quitar foto" solo tiene sentido si hay una foto propia (nueva o guardada)
+        hay_foto = bool(self._imagen_nueva) or imagenes.tiene_foto_propia(self._producto_para_imagen())
+        self.btn_quitar_foto.configure(state="normal" if hay_foto else "disabled")
+
+    def _elegir_foto(self):
+        ruta = filedialog.askopenfilename(parent=self, title="Elegir foto del producto",
+                                          filetypes=imagenes.EXTENSIONES)
+        if not ruta:
+            return
+        try:
+            imagenes.validar_archivo(ruta)
+        except ErrorValidacion as e:
+            self.etq_error.configure(text="⚠ " + str(e))
+            return
+        self.etq_error.configure(text="")
+        self._imagen_nueva = ruta
+        self._quitar_imagen = False
+        self._actualizar_vista_previa()
+
+    def _quitar_foto(self):
+        self._imagen_nueva = None
+        self._quitar_imagen = True
+        self._actualizar_vista_previa()
 
     def _hacer_modal(self):
         if self.winfo_exists():
@@ -257,10 +339,21 @@ class DialogoProducto(ctk.CTkToplevel):
             if precio / (1 + cfg.IVA) <= costo:
                 raise ErrorValidacion("El precio de venta (sin IVA) debe ser mayor que el costo. "
                                       "Usa «Sugerir precio» si no sabes cuánto cobrar.")
-            self.vista.repo.guardar_producto(codigo, nombre, categoria, costo, precio, stock, minimo,
-                                             self.producto["id"] if self.producto else None)
+            producto_id = self.vista.repo.guardar_producto(codigo, nombre, categoria, costo, precio, stock, minimo,
+                                                           self.producto["id"] if self.producto else None)
         except ErrorValidacion as e:
             self.etq_error.configure(text="⚠ " + str(e))
+            return
+        try:
+            if self._imagen_nueva:
+                self.vista.repo.cambiar_imagen(producto_id,
+                                               imagenes.guardar_imagen_usuario(self._imagen_nueva, producto_id))
+            elif self._quitar_imagen:
+                self.vista.repo.cambiar_imagen(producto_id, "")
+        except (ErrorValidacion, OSError) as e:
+            toast(self.vista, f"El producto se guardó, pero no la foto: {e}", "aviso", 6000)
+            self.vista.cargar()
+            self.destroy()
             return
         toast(self.vista, f"Producto «{nombre}» guardado.", "ok")
         self.vista.cargar()
