@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
-build/
-dist/
+/build/
+/dist/
 datos_app/
 herramientas/generado/

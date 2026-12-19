@@ -31,6 +31,13 @@ def main():
     time.sleep(0.6)
     rect = wintypes.RECT()
     user32.GetWindowRect(ventana, ctypes.byref(rect))
+    if rect.right - rect.left <= 0 or rect.bottom - rect.top <= 0:
+        # Con Windows Terminal la "ventana de consola" es invisible (0x0): se usa la ventana activa.
+        user32.GetWindowRect(user32.GetForegroundWindow(), ctypes.byref(rect))
+    if rect.right - rect.left <= 0 or rect.bottom - rect.top <= 0:
+        print("No se pudo medir la ventana de consola: no se guarda la captura.")
+        user32.SetWindowPos(ventana, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+        return
     SALIDA.mkdir(parents=True, exist_ok=True)
     ImageGrab.grab((rect.left, rect.top, rect.right, rect.bottom), all_screens=True).save(SALIDA / f"{nombre}.png")
     user32.SetWindowPos(ventana, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
