@@ -25,7 +25,7 @@ INTEGRANTES = [
 ]
 INSTITUCION = "TecMD - Fundación Politécnico Minuto de Dios"
 ASIGNATURA = "Paradigmas y lenguajes de programación"
-DOCENTE = "[Nombre del docente]"
+DOCENTE = "José Luis Rodriguez Cortes"
 
 # ----------------------------------------------------------------------------
 # Impuestos y reglas del negocio (Colombia)

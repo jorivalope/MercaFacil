@@ -72,7 +72,7 @@ def portada() -> list:
         Spacer(1, 6 * mm),
         Paragraph(f"Calculadora comercial para minimercados · versión {cfg.VERSION}", E["pie"]),
         Spacer(1, 40 * mm),
-        Paragraph(f"{cfg.ASIGNATURA}<br/>{cfg.INSTITUCION}<br/><br/>" + "<br/>".join(cfg.INTEGRANTES), E["pie"]),
+        Paragraph(f"{cfg.ASIGNATURA}<br/>{cfg.INSTITUCION}<br/><br/>" + "<br/>".join(cfg.INTEGRANTES) + f"<br/><br/>Docente: {cfg.DOCENTE}", E["pie"]),
         PageBreak(),
     ]
     return elementos

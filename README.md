@@ -5,7 +5,7 @@ Proyecto final de **Paradigmas y lenguajes de programación** (TecMD - Fundació
 MercaFácil es una aplicación de escritorio para Windows que resuelve los cálculos diarios de una tienda de barrio en Colombia: el precio de venta con IVA del 19 %, las ventas con inventario automático, la caja, las cotizaciones y los indicadores financieros. Además incluye **FórmulaFácil**, un lenguaje de fórmulas propio cuyo analizador se genera con **Lark**, un compilador de compiladores.
 
 **Equipo:** Deisy Juliana Penagos Zapata y Jorge Iván Lozano Peláez
-**Docente:** [Nombre del docente]
+**Docente:** José Luis Rodriguez Cortes
 
 ## Novedades de la versión 1.1.0
 
