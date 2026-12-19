@@ -1,0 +1,61 @@
+// ===========================================================================
+//  Gramática del lenguaje "FórmulaFácil" de MercaFácil
+// ---------------------------------------------------------------------------
+//  Lark es un "compilador de compiladores" (generador de analizadores):
+//  a partir de ESTA gramática genera automáticamente
+//    1. el analizador LÉXICO  (convierte el texto en tokens), y
+//    2. el analizador SINTÁCTICO LALR(1) (convierte los tokens en un árbol).
+//
+//  Ejemplo de programa válido:
+//      costo  = 2500
+//      precio = margen(costo, 30%)      # comentario
+//      final  = con_iva(precio)
+//      redondear(final, 50)
+// ===========================================================================
+
+// Un programa es una lista de sentencias separadas por saltos de línea o ";"
+programa: (sentencia? _sep)* sentencia?
+
+?sentencia: asignacion
+          | expr                         -> mostrar
+
+asignacion: NOMBRE "=" expr
+
+// La precedencia de operadores sale de la forma de la gramática:
+// primero ^, luego * y /, y por último + y -.
+?expr: termino
+     | expr "+" termino                  -> suma
+     | expr "-" termino                  -> resta
+
+?termino: factor
+        | termino "*" factor             -> multiplicacion
+        | termino "/" factor             -> division
+
+?factor: potencia
+       | "-" factor                      -> negativo
+       | "+" factor
+
+?potencia: atomo
+         | atomo "^" factor              -> potencia
+
+?atomo: NUMERO                           -> numero
+      | PORCENTAJE                       -> porcentaje
+      | NOMBRE                           -> variable
+      | NOMBRE "(" [argumentos] ")"      -> llamada
+      | "(" expr ")"
+
+argumentos: expr ("," expr)*
+
+_sep: _NL | ";"
+
+// ---------------------------------------------------------------------------
+//  Tokens (analizador léxico)
+// ---------------------------------------------------------------------------
+PORCENTAJE.2: /\d+(\.\d+)?%/
+NUMERO: /\d+(\.\d+)?/
+NOMBRE: /[a-zA-ZáéíóúÁÉÍÓÚñÑ_][a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_]*/
+_NL: /(\r?\n[\t ]*)+/
+COMENTARIO: /#[^\n]*/
+
+%ignore COMENTARIO
+%ignore /[ \t\f]+/

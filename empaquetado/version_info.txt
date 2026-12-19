@@ -1,0 +1,28 @@
+# Información de versión que Windows muestra en Propiedades > Detalles del .exe
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 0, 0, 0),
+    prodvers=(1, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable('040A04B0', [
+        StringStruct('CompanyName', 'MercaFácil'),
+        StringStruct('FileDescription', 'MercaFácil - Calculadora comercial para minimercados'),
+        StringStruct('FileVersion', '1.0.0'),
+        StringStruct('InternalName', 'MercaFacil'),
+        StringStruct('LegalCopyright', 'Proyecto académico TecMD 2026'),
+        StringStruct('OriginalFilename', 'MercaFacil.exe'),
+        StringStruct('ProductName', 'MercaFácil'),
+        StringStruct('ProductVersion', '1.0.0')
+      ])
+    ]),
+    VarFileInfo([VarStruct('Translation', [0x040A, 1200])])
+  ]
+)
